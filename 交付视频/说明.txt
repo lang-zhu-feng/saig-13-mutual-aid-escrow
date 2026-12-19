@@ -1,0 +1,7 @@
+第 13 题 · 顺路带饭，虚拟积分担保结算
+操作实录.mp4 是隔离库中两名同学分别正常注册、登录后的实际操作，约 50 秒，无声，1280×720，H.264。浅色为青禾同学，深色为松果同学，两个独立 Edge 会话。无真实支付。
+0–14 秒　输入同学号、事项、取餐点、交接点和 8 积分，预览 100 → 92，确认冻结。前端 view.js 的 composer、preview，app.js 的 actionInput、submit，POST /api 的 create。
+14–31 秒　接单方打开消息核对同号凭证，接单后填写交接说明并标记送达。view.js 的 inboxHTML、card、controls，app.js 的 request、load，POST /api 的 read、accept、deliver。
+31–40 秒　发起人核对后确认收妥。app.js 的 modal、submit，POST /api 的 receive。服务端 server.cjs 的 api 经 storage.cjs 的 transact 调用 logic.cjs 的 act、change、send。
+40–50 秒　接单人刷新，查看到账和逐笔流水。POST /api 的 state 调用 logic.cjs 的 view、reconcile，前端 view.js 的 wallet、ledger 展示结果。录制时 在刷新后直接查询隔离 SQLite，双方可用分别 92、108，冻结均为 0，合计 200。
+核心表由 storage.cjs 建立。members、member_sessions 对应 accounts.cjs 的 auth，balances 记录钱包，orders 记录凭证，journal 保存前后余额及分录，inbox 传递站内通知，receipts 防重复，audit 记录操作，limits 保存限额。录制用连续 JPEG 帧，已全片解码抽查，无登录页和口令。

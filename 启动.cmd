@@ -1,0 +1,8 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "$ErrorActionPreference='Stop'; $nodes=@((Join-Path $env:ProgramFiles 'nodejs\node.exe'),'node.exe'); $exe=$null; foreach($n in $nodes){if(Get-Command $n -ErrorAction SilentlyContinue){if([int](& $n -p 'process.versions.node.split(String.fromCharCode(46))[0]') -ge 24){$exe=$n;break}}}; if(!$exe){throw 'Node.js 24 or later is required.'}; if(!$env:TUNTUN_PORT){$env:TUNTUN_PORT='8613'}; $port=[int]$env:TUNTUN_PORT; $url='http://127.0.0.1:'+$port; $f=if($env:TUNTUN_DATA){Join-Path $env:TUNTUN_DATA ('tt13-'+$port+'.pid')}elseif($port -eq 8613){Join-Path $env:LOCALAPPDATA 'tt13-local.pid'}else{Join-Path $env:LOCALAPPDATA ('tt13-'+$port+'.pid')}; function Test-TuntunReady {try {return (Invoke-RestMethod -Uri ($url+'/health') -TimeoutSec 2) -eq 'tuntun13-ready'} catch {return $false}}; if(!(Test-TuntunReady)){$proc=Start-Process -PassThru -FilePath $exe -ArgumentList 'server.cjs' -WorkingDirectory (Get-Location).Path -WindowStyle Hidden; for($i=0;$i -lt 25;$i++){Start-Sleep -Milliseconds 200; if($proc.HasExited){throw 'Server exited. Check port or data directory.'}; if(Test-TuntunReady){$proc.Id | Set-Content -Encoding ascii -LiteralPath $f; break}}}; if(!(Test-TuntunReady)){throw 'Could not start service on selected port.'}; try {if((Invoke-RestMethod ($url+'/version')) -ne 'tuntun13-09'){throw 'wrong version'}} catch {throw 'Previous version still running. Back up your data and restart this project.'}; if(!$env:TUNTUN_HEADLESS){Start-Process $url}; Write-Host $url"
+if errorlevel 1 (
+ if not defined TUNTUN_HEADLESS pause
+ exit /b 1
+)
